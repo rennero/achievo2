@@ -40,17 +40,30 @@ button {
   cursor: pointer;
 }
 
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: var(--bg-main); }
-::-webkit-scrollbar-thumb { background: #2b2b2b; border-radius: var(--radius-pill); }
-::-webkit-scrollbar-thumb:hover { background: #474747; }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b2b2b;
+  border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #474747;
+}
 
 .admin-shell {
   display: flex;
   min-height: 100vh;
 }
 
-/* Sidebar admin */
+/* UBAH DI SINI: lebar sidebar admin (sesuaikan juga margin-left di .admin-main) */
 .admin-sidebar {
   position: fixed;
   top: 0;
@@ -181,7 +194,6 @@ button {
   border-color: rgba(255, 255, 255, 0.25);
 }
 
-/* Main area & topbar */
 .admin-main {
   flex: 1;
   min-width: 0;
@@ -237,6 +249,7 @@ button {
   gap: 0.75rem;
 }
 
+/* UBAH DI SINI: lebar maksimal area konten admin */
 .admin-content {
   padding: clamp(1.5rem, 3.2vw, 2.5rem);
   display: flex;
@@ -246,7 +259,6 @@ button {
   width: 100%;
 }
 
-/* Buttons */
 .admin-btn {
   display: inline-flex;
   align-items: center;
@@ -312,7 +324,6 @@ button {
   height: 14px;
 }
 
-/* Overview & filter toolbar */
 .admin-counter-row {
   display: flex;
   align-items: stretch;
@@ -484,7 +495,7 @@ button {
   min-width: 220px;
 }
 
-/* Katalog kartu admin */
+/* UBAH DI SINI: ukuran minimal kartu pada grid katalog admin */
 .admin-catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -598,7 +609,6 @@ button {
   gap: 0.6rem;
 }
 
-/* Form kompetisi */
 .admin-form {
   display: flex;
   flex-direction: column;
@@ -859,7 +869,6 @@ button {
   flex-wrap: wrap;
 }
 
-/* Modal konfirmasi hapus */
 .admin-modal {
   position: fixed;
   inset: 0;
@@ -984,7 +993,7 @@ button {
   flex-shrink: 0;
 }
 
-/* Responsif tablet & mobile */
+/* UBAH DI SINI: breakpoint responsif dashboard admin */
 @media (max-width: 1024px) {
   .admin-shell {
     flex-direction: column;
@@ -1035,7 +1044,8 @@ button {
 }
 
 @media (max-width: 540px) {
-  .admin-toolbar__select {
+  .admin-toolbar__select,
+  .admin-modal__actions .admin-btn {
     width: 100%;
   }
 
@@ -1046,9 +1056,5 @@ button {
   .admin-modal__actions {
     flex-direction: column-reverse;
     align-items: stretch;
-  }
-
-  .admin-modal__actions .admin-btn {
-    width: 100%;
   }
 }

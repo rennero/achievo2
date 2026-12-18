@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+
 $category = $category ?? ['slug' => '', 'name' => ''];
 $competitions = $competitions ?? [];
 $sectionId = 'cat-' . $category['slug'];
@@ -11,7 +12,6 @@ $hasCompetitions = !empty($competitions);
       <div class="section-header__meta">
         <h2 class="section-title" id="heading-<?= e($sectionId) ?>"><?= e((string) $category['name']) ?></h2>
       </div>
-
       <div class="section-header__actions">
         <div class="carousel-controls" aria-label="Scroll <?= e((string) $category['name']) ?> competitions">
           <button type="button" class="carousel-btn" data-carousel-prev="<?= e($sectionId) ?>" aria-label="Previous competitions" <?= $hasCompetitions ? '' : 'disabled' ?>>
@@ -31,7 +31,6 @@ $hasCompetitions = !empty($competitions);
             <?php include __DIR__ . '/competition-card.php'; ?>
           <?php endforeach; ?>
         </div>
-
         <div class="carousel-progress" role="scrollbar" aria-orientation="horizontal" aria-label="Scroll <?= e((string) $category['name']) ?> competitions">
           <div class="carousel-progress__bar" data-carousel-progress></div>
         </div>

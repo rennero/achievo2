@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = (string) ($_POST['password'] ?? '');
 
     if ($username === '' || $password === '') {
+        // UBAH DI SINI: pesan notifikasi jika input login kosong
         $error = 'Please enter both username and password.';
     } else {
         $admin = admin_authenticate($username, $password);
@@ -29,6 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             admin_redirect('dashboard.php');
         }
 
+        // UBAH DI SINI: pesan notifikasi jika username/password salah
         $error = 'Invalid username or password. Please try again.';
     }
 }
@@ -38,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- UBAH DI SINI: warna tema browser, judul tab, & URL font -->
   <meta name="theme-color" content="#080808">
   <title>ADMIN PORTAL — ACHIEVO</title>
   <link rel="icon" type="image/svg+xml" href="<?= e(public_asset('images/logo/achievo-mark.svg')) ?>">
@@ -57,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <span class="login-card__corner login-card__corner--br" aria-hidden="true"></span>
 
       <header class="login-header">
+        <!-- UBAH DI SINI: nama brand di halaman login -->
         <a href="<?= e(public_url('index.php')) ?>" class="login-brand" aria-label="ACHIEVO Public Website">
           <span class="login-brand__mark">
             <img src="<?= e(public_asset('images/logo/achievo-mark.svg')) ?>" alt="" width="22" height="22">
@@ -76,38 +80,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="login-field">
           <label for="adminUsername" class="login-label">Username</label>
           <div class="login-input-wrap">
-            <span class="login-input-icon" aria-hidden="true">
-              <i data-lucide="user"></i>
-            </span>
-            <input
-              type="text"
-              id="adminUsername"
-              name="username"
-              class="login-input"
-              value="<?= e($username) ?>"
-              placeholder="Enter administrator username"
-              autocomplete="username"
-              required
-              autofocus
-            >
+            <span class="login-input-icon" aria-hidden="true"><i data-lucide="user"></i></span>
+            <input type="text" id="adminUsername" name="username" class="login-input" value="<?= e($username) ?>" placeholder="Enter administrator username" autocomplete="username" required autofocus>
           </div>
         </div>
 
         <div class="login-field">
           <label for="adminPassword" class="login-label">Password</label>
           <div class="login-input-wrap">
-            <span class="login-input-icon" aria-hidden="true">
-              <i data-lucide="lock"></i>
-            </span>
-            <input
-              type="password"
-              id="adminPassword"
-              name="password"
-              class="login-input"
-              placeholder="Enter administrator password"
-              autocomplete="current-password"
-              required
-            >
+            <span class="login-input-icon" aria-hidden="true"><i data-lucide="lock"></i></span>
+            <input type="password" id="adminPassword" name="password" class="login-input" placeholder="Enter administrator password" autocomplete="current-password" required>
           </div>
         </div>
 
@@ -120,12 +102,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <footer class="login-footer">
       <a href="<?= e(public_url('index.php')) ?>">
-        <i data-lucide="arrow-left"></i>
-        <span>Back to Public Website</span>
+        <i data-lucide="arrow-left"></i><span>Back to Public Website</span>
       </a>
     </footer>
   </div>
-
   <script src="<?= e(admin_asset('js/admin.js')) ?>" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 :root {
-  /* Warna monochrome utama */
+  /* UBAH DI SINI: palet warna latar, border, dan teks */
   --bg-main: #080808;
   --bg-secondary: #111111;
   --bg-card: #181818;
@@ -8,29 +8,26 @@
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.45);
   --border-hover: rgba(255, 255, 255, 0.45);
-
   --text-primary: #FFFFFF;
   --text-secondary: #A1A1AA;
   --text-muted: #71717A;
   --text-inverse: #080808;
 
-  /* Typography */
+  /* UBAH DI SINI: jenis huruf heading, body, dan label pixel */
   --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-pixel: 'Press Start 2P', 'Courier New', monospace;
 
-  /* Ukuran layout & radius */
+  /* UBAH DI SINI: lebar kontainer, tinggi navbar, radius sudut, dan kecepatan transisi */
   --container-max: 1360px;
   --container-pad: clamp(1.25rem, 4vw, 2.5rem);
   --navbar-height: 76px;
-
   --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
   --radius-pill: 9999px;
-
   --duration-fast: 150ms;
 
   --z-base: 1;

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+
 $competition = $competition ?? [];
 $detailHref = !empty($competition['id'])
     ? url('detail.php?id=' . (int) $competition['id'])
@@ -18,16 +19,8 @@ $prizeLabel = trim((string) ($competition['prize'] ?? ''));
   data-comp-format="<?= e($formatLabel) ?>"
 >
   <div class="comp-card__media">
-    <img
-      src="<?= e(asset((string) $competition['poster'])) ?>"
-      alt="<?= e((string) $competition['title']) ?> poster"
-      class="comp-card__poster"
-      loading="lazy"
-      width="640"
-      height="400"
-    >
+    <img src="<?= e(asset((string) $competition['poster'])) ?>" alt="<?= e((string) $competition['title']) ?> poster" class="comp-card__poster" loading="lazy" width="640" height="400">
     <div class="comp-card__vignette" aria-hidden="true"></div>
-
     <div class="comp-card__badges">
       <span class="comp-badge comp-badge--category"><?= e((string) $competition['category_name']) ?></span>
     </div>
@@ -43,17 +36,11 @@ $prizeLabel = trim((string) ($competition['prize'] ?? ''));
     <?php endif; ?>
 
     <?php if ($teamLabel !== ''): ?>
-      <p class="comp-card__organizer">
-        <i data-lucide="users" aria-hidden="true"></i>
-        <span><?= e($teamLabel) ?></span>
-      </p>
+      <p class="comp-card__organizer"><i data-lucide="users" aria-hidden="true"></i><span><?= e($teamLabel) ?></span></p>
     <?php endif; ?>
 
     <?php if ($prizeLabel !== ''): ?>
-      <p class="comp-card__organizer">
-        <i data-lucide="trophy" aria-hidden="true"></i>
-        <span><?= e($prizeLabel) ?></span>
-      </p>
+      <p class="comp-card__organizer"><i data-lucide="trophy" aria-hidden="true"></i><span><?= e($prizeLabel) ?></span></p>
     <?php endif; ?>
 
     <div class="comp-card__footer">
@@ -61,9 +48,7 @@ $prizeLabel = trim((string) ($competition['prize'] ?? ''));
         <i data-lucide="wallet" aria-hidden="true"></i>
         <span><strong><?= e($feeLabel !== '' ? $feeLabel : 'Not specified') ?></strong></span>
       </span>
-      <span class="comp-card__cta" aria-hidden="true">
-        <i data-lucide="arrow-up-right"></i>
-      </span>
+      <span class="comp-card__cta" aria-hidden="true"><i data-lucide="arrow-up-right"></i></span>
     </div>
   </div>
 </a>

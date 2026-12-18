@@ -25,6 +25,7 @@ body {
   padding: 1.5rem;
 }
 
+/* UBAH DI SINI: lebar maksimal kartu login */
 .login-wrapper {
   width: 100%;
   max-width: 440px;
@@ -50,10 +51,29 @@ body {
   pointer-events: none;
 }
 
-.login-card__corner--tl { top: 12px; left: 12px; border-width: 1px 0 0 1px; }
-.login-card__corner--tr { top: 12px; right: 12px; border-width: 1px 1px 0 0; }
-.login-card__corner--bl { bottom: 12px; left: 12px; border-width: 0 0 1px 1px; }
-.login-card__corner--br { bottom: 12px; right: 12px; border-width: 0 1px 1px 0; }
+.login-card__corner--tl {
+  top: 12px;
+  left: 12px;
+  border-width: 1px 0 0 1px;
+}
+
+.login-card__corner--tr {
+  top: 12px;
+  right: 12px;
+  border-width: 1px 1px 0 0;
+}
+
+.login-card__corner--bl {
+  bottom: 12px;
+  left: 12px;
+  border-width: 0 0 1px 1px;
+}
+
+.login-card__corner--br {
+  bottom: 12px;
+  right: 12px;
+  border-width: 0 1px 1px 0;
+}
 
 .login-header {
   display: flex;
@@ -89,6 +109,7 @@ body {
   letter-spacing: 0.14em;
 }
 
+/* UBAH DI SINI: warna notifikasi error login */
 .login-alert {
   display: flex;
   align-items: center;
@@ -143,7 +164,8 @@ body {
   pointer-events: none;
 }
 
-.login-input-icon svg {
+.login-input-icon svg,
+.login-submit svg {
   width: 17px;
   height: 17px;
 }
@@ -189,11 +211,6 @@ body {
   gap: 0.55rem;
   cursor: pointer;
   transition: background-color var(--duration-fast) ease, border-color var(--duration-fast) ease;
-}
-
-.login-submit svg {
-  width: 17px;
-  height: 17px;
 }
 
 .login-submit:hover {

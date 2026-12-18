@@ -18,18 +18,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     admin_redirect('dashboard.php');
 }
 
+// UBAH DI SINI: judul & subjudul halaman konfirmasi hapus
 admin_render_start(
     'Delete Competition',
     'Confirm permanent removal from the ACHIEVO catalog.',
     'competitions',
-    [
-        'label' => 'Back to Competitions',
-        'href' => admin_url('dashboard.php'),
-        'icon' => 'arrow-left',
-    ]
+    ['label' => 'Back to Competitions', 'href' => admin_url('dashboard.php'), 'icon' => 'arrow-left']
 );
 ?>
-
 <section class="delete-confirm-card" aria-labelledby="deleteHeading">
   <h2 class="admin-modal__title" id="deleteHeading">Confirm Delete</h2>
   <p class="admin-modal__desc">
@@ -37,11 +33,7 @@ admin_render_start(
   </p>
 
   <div class="delete-confirm__summary">
-    <img
-      src="<?= e(public_asset((string) $competition['poster'])) ?>"
-      alt="<?= e((string) $competition['name']) ?>"
-      class="delete-confirm__thumb"
-    >
+    <img src="<?= e(public_asset((string) $competition['poster'])) ?>" alt="<?= e((string) $competition['name']) ?>" class="delete-confirm__thumb">
     <div>
       <div class="admin-comp-card__title" style="font-size:0.95rem;"><?= e((string) $competition['name']) ?></div>
       <div class="admin-topbar__subtitle" style="font-size:0.8rem;">
@@ -52,14 +44,8 @@ admin_render_start(
 
   <form action="<?= e(admin_url('competitions/delete.php')) ?>" method="POST" class="admin-modal__actions">
     <input type="hidden" name="id" value="<?= (int) $id ?>">
-    <a href="<?= e(admin_url('dashboard.php')) ?>" class="admin-btn admin-btn--outline">
-      <span>Cancel</span>
-    </a>
-    <button type="submit" class="admin-btn admin-btn--primary">
-      <i data-lucide="trash-2"></i>
-      <span>Confirm Delete</span>
-    </button>
+    <a href="<?= e(admin_url('dashboard.php')) ?>" class="admin-btn admin-btn--outline"><span>Cancel</span></a>
+    <button type="submit" class="admin-btn admin-btn--primary"><i data-lucide="trash-2"></i><span>Confirm Delete</span></button>
   </form>
 </section>
-
 <?php admin_render_end(); ?>

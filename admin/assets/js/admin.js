@@ -1,51 +1,35 @@
 (function () {
   'use strict';
 
-  function initIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  }
-
   function initLiveCatalogFilter() {
-    const searchInput = document.getElementById('adminCatalogSearch');
-    const categorySelect = document.getElementById('adminCatalogCategory');
-    const resetBtn = document.getElementById('adminCatalogReset');
+    const search = document.getElementById('adminCatalogSearch');
+    const category = document.getElementById('adminCatalogCategory');
+    const reset = document.getElementById('adminCatalogReset');
     const grid = document.getElementById('adminCatalogGrid');
-    if (!searchInput || !categorySelect || !grid) return;
+    if (!search || !category || !grid) return;
 
     const cards = Array.from(grid.querySelectorAll('.admin-comp-card'));
-
-    const applyFilter = () => {
-      const q = searchInput.value.trim().toLowerCase();
-      const cat = categorySelect.value;
-
+    const apply = () => {
+      const q = search.value.trim().toLowerCase();
+      const cat = category.value;
       cards.forEach((card) => {
         const title = (card.getAttribute('data-comp-name') || '').toLowerCase();
         const cardCat = card.getAttribute('data-comp-category') || '';
-        const show = (q === '' || title.includes(q)) && (cat === '' || cardCat === cat);
-        card.classList.toggle('is-hidden', !show);
+        card.classList.toggle('is-hidden', !((q === '' || title.includes(q)) && (cat === '' || cardCat === cat)));
       });
-
-      if (resetBtn) {
-        resetBtn.style.display = q !== '' || cat !== '' ? 'inline-flex' : 'none';
-      }
+      if (reset) reset.style.display = (q !== '' || cat !== '') ? 'inline-flex' : 'none';
     };
 
-    searchInput.addEventListener('input', applyFilter);
-    categorySelect.addEventListener('change', applyFilter);
-
-    if (resetBtn) {
-      resetBtn.addEventListener('click', (event) => {
-        event.preventDefault();
-        searchInput.value = '';
-        categorySelect.value = '';
-        applyFilter();
-        searchInput.focus();
-      });
-    }
-
-    applyFilter();
+    search.addEventListener('input', apply);
+    category.addEventListener('change', apply);
+    reset?.addEventListener('click', (e) => {
+      e.preventDefault();
+      search.value = '';
+      category.value = '';
+      apply();
+      search.focus();
+    });
+    apply();
   }
 
   function initDeleteModal() {
@@ -54,38 +38,29 @@
     const nameEl = document.getElementById('deleteConfirmName');
     if (!modal || !idInput || !nameEl) return;
 
-    const closeModal = () => {
-      modal.classList.remove('is-open');
-      modal.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    };
-
-    const openModal = (id, name) => {
-      idInput.value = id;
-      nameEl.textContent = name;
-      modal.classList.add('is-open');
-      modal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+    const toggle = (open) => {
+      modal.classList.toggle('is-open', open);
+      modal.setAttribute('aria-hidden', String(!open));
+      document.body.style.overflow = open ? 'hidden' : '';
     };
 
     document.querySelectorAll('[data-open-delete-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        openModal(btn.getAttribute('data-comp-id') || '', btn.getAttribute('data-comp-name') || 'this competition');
+        idInput.value = btn.getAttribute('data-comp-id') || '';
+        nameEl.textContent = btn.getAttribute('data-comp-name') || 'this competition';
+        toggle(true);
       });
     });
 
-    modal.querySelectorAll('[data-close-delete-modal]').forEach((el) => {
-      el.addEventListener('click', closeModal);
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+    modal.querySelectorAll('[data-close-delete-modal]').forEach((el) => el.addEventListener('click', () => toggle(false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('is-open')) toggle(false);
     });
   }
 
   function initPosterUploadPreview() {
     document.querySelectorAll('[data-poster-input]').forEach((input) => {
-      const previewImg = document.getElementById(input.getAttribute('data-poster-input') || '');
+      const preview = document.getElementById(input.getAttribute('data-poster-input') || '');
       const placeholder = document.getElementById(input.getAttribute('data-poster-placeholder') || '');
       const dropzone = input.closest('.poster-dropzone');
       const fileLabel = dropzone?.querySelector('[data-poster-filename]');
@@ -93,16 +68,13 @@
       input.addEventListener('change', () => {
         const file = input.files?.[0];
         if (!file || !file.type.startsWith('image/')) return;
-
-        if (fileLabel) {
-          fileLabel.textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
-        }
-        if (previewImg) {
+        if (fileLabel) fileLabel.textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+        if (preview) {
           const reader = new FileReader();
           reader.onload = (e) => {
             if (typeof e.target?.result === 'string') {
-              previewImg.src = e.target.result;
-              previewImg.classList.remove('is-empty');
+              preview.src = e.target.result;
+              preview.classList.remove('is-empty');
               if (placeholder) placeholder.style.display = 'none';
             }
           };
@@ -118,21 +90,20 @@
   }
 
   function initRegistrationFeeToggle() {
-    const freeCheckbox = document.querySelector('[data-fee-free-toggle]');
-    const amountInput = document.querySelector('[data-fee-amount]');
-    if (!freeCheckbox || !amountInput) return;
+    const toggle = document.querySelector('[data-fee-free-toggle]');
+    const amount = document.querySelector('[data-fee-amount]');
+    if (!toggle || !amount) return;
 
     const sync = () => {
-      amountInput.disabled = freeCheckbox.checked;
-      if (freeCheckbox.checked) amountInput.value = '';
+      amount.disabled = toggle.checked;
+      if (toggle.checked) amount.value = '';
     };
-
-    freeCheckbox.addEventListener('change', sync);
+    toggle.addEventListener('change', sync);
     sync();
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    initIcons();
+    window.lucide?.createIcons?.();
     initLiveCatalogFilter();
     initDeleteModal();
     initPosterUploadPreview();

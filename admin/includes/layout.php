@@ -13,24 +13,23 @@ function admin_render_start(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- UBAH DI SINI: warna tema browser, ikon tab, & URL font -->
   <meta name="theme-color" content="#080808">
   <title><?= e($pageTitle) ?> — ACHIEVO ADMIN</title>
   <link rel="icon" type="image/svg+xml" href="<?= e(public_asset('images/logo/achievo-mark.svg')) ?>">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Press+Start+2P&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="<?= e(public_asset('css/variables.css')) ?>">
   <link rel="stylesheet" href="<?= e(admin_asset('css/admin.css')) ?>">
-
+  <!-- UBAH DI SINI: URL library ikon Lucide -->
   <script src="https://unpkg.com/lucide@latest" defer></script>
 </head>
 <body class="admin-body">
   <div class="admin-shell">
-
     <aside class="admin-sidebar" id="adminSidebar" aria-label="Admin navigation">
       <div class="admin-sidebar__top">
+        <!-- UBAH DI SINI: nama brand sidebar admin -->
         <a href="<?= e(admin_url('dashboard.php')) ?>" class="admin-brand" aria-label="ACHIEVO Admin">
           <span class="admin-brand__mark">
             <img src="<?= e(public_asset('images/logo/achievo-mark.svg')) ?>" alt="" width="20" height="20">
@@ -42,39 +41,21 @@ function admin_render_start(
         </a>
       </div>
 
-      <!-- Menu sidebar admin -->
       <nav class="admin-nav">
-        <a
-          href="<?= e(admin_url('dashboard.php')) ?>"
-          class="admin-nav__item <?= $activeNav === 'competitions' ? 'is-active' : '' ?>"
-        >
-          <i data-lucide="layout-grid"></i>
-          <span>Competitions</span>
+        <a href="<?= e(admin_url('dashboard.php')) ?>" class="admin-nav__item <?= $activeNav === 'competitions' ? 'is-active' : '' ?>">
+          <i data-lucide="layout-grid"></i><span>Competitions</span>
         </a>
-
-        <a
-          href="<?= e(admin_url('competitions/create.php')) ?>"
-          class="admin-nav__item <?= $activeNav === 'add-competition' ? 'is-active' : '' ?>"
-        >
-          <i data-lucide="plus-circle"></i>
-          <span>Add Competition</span>
+        <a href="<?= e(admin_url('competitions/create.php')) ?>" class="admin-nav__item <?= $activeNav === 'add-competition' ? 'is-active' : '' ?>">
+          <i data-lucide="plus-circle"></i><span>Add Competition</span>
         </a>
       </nav>
 
       <div class="admin-sidebar__footer">
-        <a
-          href="<?= e(public_url('index.php')) ?>"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="admin-nav__item"
-        >
-          <i data-lucide="external-link"></i>
-          <span>View Public Website</span>
+        <a href="<?= e(public_url('index.php')) ?>" target="_blank" rel="noopener noreferrer" class="admin-nav__item">
+          <i data-lucide="external-link"></i><span>View Public Website</span>
         </a>
-
         <a href="<?= e(admin_url('logout.php')) ?>" class="admin-nav__item admin-nav__item--logout">
-          <i data-lucide="log-out"></i>
-          <span>Logout</span>
+          <i data-lucide="log-out"></i><span>Logout</span>
         </a>
       </div>
     </aside>
@@ -112,7 +93,6 @@ function admin_render_end(): void
       </main>
     </div>
   </div>
-
   <script src="<?= e(admin_asset('js/admin.js')) ?>" defer></script>
 </body>
 </html>

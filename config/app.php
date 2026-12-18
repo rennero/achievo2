@@ -10,18 +10,14 @@ function app_base_url(): string
 
     $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
     $dir = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
-    $base = ($dir === '' || $dir === '.') ? '' : $dir;
-    return $base;
+    return $base = ($dir === '' || $dir === '.') ? '' : $dir;
 }
 
 function url(string $path = ''): string
 {
     $clean = ltrim($path, '/');
     $base = app_base_url();
-    if ($clean === '') {
-        return $base === '' ? '/' : $base . '/';
-    }
-    return $base . '/' . $clean;
+    return $clean === '' ? ($base === '' ? '/' : $base . '/') : $base . '/' . $clean;
 }
 
 function asset(string $path): string

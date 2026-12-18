@@ -16,11 +16,6 @@ function admin_db(): PDO
 
     return $pdo;
 }
-
-// Username & password login admin sementara
-define('ADMIN_DEMO_USERNAME', 'akurajakaumember');
-define('ADMIN_DEMO_PASSWORD', 'limaribubos');
-
 function admin_root_base(): string
 {
     static $root = null;
@@ -84,13 +79,27 @@ function admin_is_logged_in(): bool
 // Verifikasi username & password admin sementara (nanti ganti ke database)
 function admin_authenticate(string $username, string $password): ?array
 {
-    if ($username === ADMIN_DEMO_USERNAME && $password === ADMIN_DEMO_PASSWORD) {
-        return [
-            'username' => $username,
-            'role' => 'Super Administrator',
-        ];
+    $sql = "SELECT id, username, password, role
+            FROM admins
+            WHERE username = :username
+            LIMIT 1";
+
+    $stmt = admin_db()->prepare($sql);
+    $stmt->execute([
+        ':username' => $username,
+    ]);
+
+    $admin = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$admin || !password_verify($password, $admin['password'])) {
+        return null;
     }
-    return null;
+
+    return [
+        'id' => (int) $admin['id'],
+        'username' => $admin['username'],
+        'role' => $admin['role'],
+    ];
 }
 
 function admin_require_auth(): void

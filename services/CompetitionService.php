@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 class CompetitionService
 {
-    // Daftar 10 kategori lomba
     public static function getCategories(): array
     {
         return [
@@ -20,20 +19,74 @@ class CompetitionService
         ];
     }
 
-    // Sumber data lomba sementara di session (nanti ganti ke query database)
+    private static function db(): PDO
+    {
+        static $connection = null;
+
+        if ($connection instanceof PDO) {
+            return $connection;
+        }
+
+        require __DIR__ . '/../config/database.php';
+
+        if (!$pdo instanceof PDO) {
+            throw new RuntimeException('Database connection tidak tersedia.');
+        }
+
+        $connection = $pdo;
+        return $connection;
+    }
+
     public static function getAllCompetitions(): array
     {
-        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            session_start();
+        $stmt = self::db()->query(
+            "SELECT * FROM competitions ORDER BY id DESC"
+        );
+
+        $rows = $stmt->fetchAll();
+        $categories = self::getCategories();
+        $results = [];
+
+        foreach ($rows as $row) {
+            $categoryCode = (string) ($row['category'] ?? '');
+            $category = null;
+
+            foreach ($categories as $item) {
+                if ($item['index'] === $categoryCode) {
+                    $category = $item;
+                    break;
+                }
+            }
+
+            $title = trim((string) ($row['competition_name'] ?? ''));
+            $slugBase = strtolower($title);
+            $slugBase = preg_replace('/[^a-z0-9]+/', '-', $slugBase) ?? '';
+            $slug = trim($slugBase, '-') . '-' . (int) $row['id'];
+
+            $isFree = (bool) ($row['is_free_registration'] ?? false);
+            $amount = (float) ($row['registration_fee'] ?? 0);
+
+            $results[] = self::normalizeRow([
+                'id' => $row['id'],
+                'slug' => $slug,
+                'title' => $title,
+                'category_slug' => $category['slug'] ?? '',
+                'category_name' => $category['name'] ?? '',
+                'format' => $row['competition_format'] ?? '',
+                'fee' => $isFree ? 'Free' : 'Paid',
+                'fee_label' => $isFree
+                    ? 'Free Registration'
+                    : 'Rp' . number_format($amount, 0, ',', '.'),
+                'team_size' => $row['team_size'] ?? '',
+                'prize' => $row['prize_recognition'] ?? '',
+                'poster' => $row['poster'] ?? '',
+                'source_url' => $row['source_url'] ?? '',
+                'published_at' => $row['created_at'] ?? '',
+                'updated_at' => $row['updated_at'] ?? '',
+            ]);
         }
 
-        unset($_SESSION['achievo_admin_competitions']);
-
-        if (empty($_SESSION['achievo_competitions']) || !is_array($_SESSION['achievo_competitions'])) {
-            return [];
-        }
-
-        return array_map([self::class, 'normalizeRow'], array_values($_SESSION['achievo_competitions']));
+        return $results;
     }
 
     public static function normalizeRow(array $row): array
@@ -64,11 +117,13 @@ class CompetitionService
         if ($id <= 0) {
             return null;
         }
+
         foreach (self::getAllCompetitions() as $item) {
-            if ((int) $item['id'] === $id) {
+            if ($item['id'] === $id) {
                 return $item;
             }
         }
+
         return null;
     }
 
@@ -77,32 +132,45 @@ class CompetitionService
         if ($slug === '') {
             return null;
         }
+
         foreach (self::getAllCompetitions() as $item) {
             if ($item['slug'] === $slug) {
                 return $item;
             }
         }
+
         return null;
     }
 
     public static function getGroupedByCategory(): array
     {
         $grouped = [];
+
         foreach (self::getCategories() as $category) {
             $grouped[$category['slug']] = [];
         }
+
         foreach (self::getAllCompetitions() as $item) {
-            $grouped[$item['category_slug']][] = $item;
+            if (isset($grouped[$item['category_slug']])) {
+                $grouped[$item['category_slug']][] = $item;
+            }
         }
+
         return $grouped;
     }
 
-    public static function getRelated(string $categorySlug, string $excludeSlug, int $limit = 4): array
-    {
+    public static function getRelated(
+        string $categorySlug,
+        string $excludeSlug,
+        int $limit = 4
+    ): array {
         $related = array_values(array_filter(
             self::getAllCompetitions(),
-            static fn(array $item): bool => $item['category_slug'] === $categorySlug && $item['slug'] !== $excludeSlug
+            static fn(array $item): bool =>
+                $item['category_slug'] === $categorySlug
+                && $item['slug'] !== $excludeSlug
         ));
+
         return array_slice($related, 0, $limit);
     }
 
@@ -119,30 +187,46 @@ class CompetitionService
             static function (array $item) use ($q, $category, $format, $fee): bool {
                 if ($q !== '') {
                     $haystack = strtolower(
-                        $item['title'] . ' ' . $item['category_name'] . ' ' .
-                        $item['format'] . ' ' . $item['team_size'] . ' ' . $item['prize']
+                        $item['title'] . ' ' .
+                        $item['category_name'] . ' ' .
+                        $item['format'] . ' ' .
+                        $item['team_size'] . ' ' .
+                        $item['prize']
                     );
+
                     if (!str_contains($haystack, $q)) {
                         return false;
                     }
                 }
+
                 if ($category !== '' && $item['category_slug'] !== $category) {
                     return false;
                 }
+
                 if ($format !== '' && strcasecmp($item['format'], $format) !== 0) {
                     return false;
                 }
+
                 if ($fee !== '' && strcasecmp($item['fee'], $fee) !== 0) {
                     return false;
                 }
+
                 return true;
             }
         ));
 
         if ($sort === 'az') {
-            usort($results, static fn(array $a, array $b): int => strcasecmp($a['title'], $b['title']));
+            usort(
+                $results,
+                static fn(array $a, array $b): int =>
+                    strcasecmp($a['title'], $b['title'])
+            );
         } else {
-            usort($results, static fn(array $a, array $b): int => (int) $b['id'] <=> (int) $a['id']);
+            usort(
+                $results,
+                static fn(array $a, array $b): int =>
+                    $b['id'] <=> $a['id']
+            );
         }
 
         return $results;

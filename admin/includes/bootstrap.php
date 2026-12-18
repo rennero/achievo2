@@ -8,6 +8,15 @@ if (session_status() === PHP_SESSION_NONE) {
 require_once __DIR__ . '/../../config/app.php';
 require_once __DIR__ . '/../../services/CompetitionService.php';
 
+require_once __DIR__ . '/../../config/database.php';
+
+function admin_db(): PDO
+{
+    global $pdo;
+
+    return $pdo;
+}
+
 // Username & password login admin sementara
 define('ADMIN_DEMO_USERNAME', 'akurajakaumember');
 define('ADMIN_DEMO_PASSWORD', 'limaribubos');
@@ -163,26 +172,75 @@ function admin_find_category_by_slug(string $slug): ?array
 }
 
 // Penyimpanan lomba sementara di session (nanti ganti ke database)
+
 function admin_get_competitions(): array
 {
-    unset($_SESSION['achievo_admin_competitions']);
+    $stmt = admin_db()->query(
+        "SELECT * FROM competitions ORDER BY id DESC"
+    );
 
-    if (!isset($_SESSION['achievo_competitions']) || !is_array($_SESSION['achievo_competitions'])) {
-        $_SESSION['achievo_competitions'] = [];
+    $rows = $stmt->fetchAll();
+    $categories = admin_get_categories();
+    $results = [];
+
+    foreach ($rows as $row) {
+        $categoryCode = (string) $row['category'];
+        $category = null;
+
+        foreach ($categories as $cat) {
+            if ($cat['index'] === $categoryCode) {
+                $category = $cat;
+                break;
+            }
+        }
+
+        $isFree = (bool) $row['is_free_registration'];
+        $amount = (float) $row['registration_fee'];
+
+        $name = (string) $row['competition_name'];
+
+        $results[] = [
+            'id' => (int) $row['id'],
+            'name' => $name,
+            'title' => $name,
+            'slug' => admin_slugify($name) . '-' . (int) $row['id'],
+            'poster' => (string) $row['poster'],
+            'category_slug' => $category['slug'] ?? '',
+            'category_name' => $category['name'] ?? '',
+            'format' => (string) ($row['competition_format'] ?? ''),
+            'is_free_registration' => $isFree,
+            'registration_fee_amount' => $isFree ? '' : (string) $amount,
+            'fee' => $isFree ? 'Free' : 'Paid',
+            'fee_label' => $isFree
+                ? 'Free Registration'
+                : 'Rp' . number_format($amount, 0, ',', '.'),
+            'team_size' => (string) $row['team_size'],
+            'source_url' => (string) $row['source_url'],
+            'prize' => (string) $row['prize_recognition'],
+            'published_at' => (string) $row['created_at'],
+            'updated_at' => (string) $row['updated_at'],
+        ];
     }
 
-    return $_SESSION['achievo_competitions'];
+    return $results;
 }
+
 
 function admin_find_competition(int $id): ?array
 {
+    if ($id <= 0) {
+        return null;
+    }
+
     foreach (admin_get_competitions() as $item) {
-        if ((int) ($item['id'] ?? 0) === $id) {
+        if ((int) $item['id'] === $id) {
             return $item;
         }
     }
+
     return null;
 }
+
 
 function admin_store_poster_upload(?array $file, bool $required, string $existingPath = ''): array
 {
@@ -190,8 +248,12 @@ function admin_store_poster_upload(?array $file, bool $required, string $existin
 
     if ($uploadError === UPLOAD_ERR_NO_FILE || empty($file['tmp_name'])) {
         if ($required && $existingPath === '') {
-            return ['path' => null, 'error' => 'Competition poster is required.'];
+            return [
+                'path' => null,
+                'error' => 'Competition poster is required.'
+            ];
         }
+
         return ['path' => $existingPath, 'error' => null];
     }
 
@@ -199,43 +261,75 @@ function admin_store_poster_upload(?array $file, bool $required, string $existin
         return ['path' => null, 'error' => 'Poster upload failed. Please try again.'];
     }
 
+    $tmpFile = (string) $file['tmp_name'];
     $size = (int) ($file['size'] ?? 0);
+
     if ($size <= 0 || $size > 5 * 1024 * 1024) {
         return ['path' => null, 'error' => 'Poster image must be smaller than 5 MB.'];
     }
 
-    $allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+    $allowedMimes = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
+
     $mime = '';
-    if (function_exists('finfo_open')) {
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        if ($finfo !== false) {
-            $detected = finfo_file($finfo, (string) $file['tmp_name']);
-            finfo_close($finfo);
-            if (is_string($detected)) {
-                $mime = $detected;
-            }
+
+    
+$mime = '';
+
+if (function_exists('finfo_open')) {
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+
+    if ($finfo !== false) {
+        $mime = strtolower(trim((string) finfo_file($finfo, $tmpFile)));
+        finfo_close($finfo);
+    }
+}
+
+// Fallback jika deteksi MIME dari finfo tidak cocok.
+if (!isset($allowedMimes[$mime]) && function_exists('getimagesize')) {
+    $imageInfo = getimagesize($tmpFile);
+
+    if ($imageInfo !== false) {
+        $mime = strtolower(trim((string) ($imageInfo['mime'] ?? '')));
+    }
+}
+
+// Alias MIME untuk beberapa jenis JPG.
+if ($mime === 'image/pjpeg') {
+    $mime = 'image/jpeg';
+}
+
+if (!isset($allowedMimes[$mime])) {
+    return [
+        'path' => null,
+        'error' => 'Only JPG, JPEG, PNG, and WEBP images are supported.'
+    ];
+}
+
+
+    $projectRoot = dirname(__DIR__, 2);
+    $uploadDirectory = $projectRoot . '/assets/images/competitions';
+
+    if (!is_dir($uploadDirectory)) {
+        if (!mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
+            return ['path' => null, 'error' => 'Could not create poster directory.'];
         }
     }
-    if ($mime === '' && function_exists('mime_content_type')) {
-        $mime = (string) (mime_content_type((string) $file['tmp_name']) ?: '');
-    }
-    if ($mime === '' && function_exists('getimagesize')) {
-        $imgInfo = @getimagesize((string) $file['tmp_name']);
-        if (is_array($imgInfo) && !empty($imgInfo['mime'])) {
-            $mime = (string) $imgInfo['mime'];
-        }
+
+    $filename = bin2hex(random_bytes(16)) . '.' . $allowedMimes[$mime];
+    $destination = $uploadDirectory . '/' . $filename;
+
+    if (!move_uploaded_file($tmpFile, $destination)) {
+        return ['path' => null, 'error' => 'Failed to save poster image.'];
     }
 
-    if (!in_array($mime, $allowedMimes, true)) {
-        return ['path' => null, 'error' => 'Only JPG, JPEG, PNG, and WEBP images are supported.'];
-    }
-
-    $bytes = file_get_contents((string) $file['tmp_name']);
-    if ($bytes === false) {
-        return ['path' => null, 'error' => 'Failed to read uploaded poster image.'];
-    }
-
-    return ['path' => 'data:' . $mime . ';base64,' . base64_encode($bytes), 'error' => null];
+    return [
+        'path' => 'images/competitions/' . $filename,
+        'error' => null
+    ];
 }
 
 function admin_validate_competition_form(array $form): array
@@ -257,108 +351,149 @@ function admin_validate_competition_form(array $form): array
     return $errors;
 }
 
+
 function admin_create_competition(array $data, string $posterPath): int
 {
-    $items = admin_get_competitions();
-    $maxId = 0;
-    foreach ($items as $item) {
-        $maxId = max($maxId, (int) ($item['id'] ?? 0));
-    }
-    $newId = $maxId + 1;
+    $cat = admin_find_category_by_slug(
+        (string) ($data['category_slug'] ?? '')
+    );
 
-    $cat = admin_find_category_by_slug((string) ($data['category_slug'] ?? ''));
-    $catName = $cat ? (string) $cat['name'] : '';
-    $catSlug = $cat ? (string) $cat['slug'] : '';
+    if (!$cat) {
+        throw new RuntimeException('Kategori kompetisi tidak valid.');
+    }
 
     $feeInfo = admin_parse_registration_fee(
         !empty($data['is_free_registration']),
         (string) ($data['registration_fee_amount'] ?? '')
     );
 
-    $now = date('Y-m-d H:i:s');
-    $name = trim((string) $data['name']);
-    $slug = admin_slugify($name) . '-' . $newId;
+    $name = trim((string) ($data['name'] ?? ''));
 
-    array_unshift($items, [
-        'id' => $newId,
-        'slug' => $slug,
-        'name' => $name,
-        'title' => $name,
-        'poster' => $posterPath,
-        'category_slug' => $catSlug,
-        'category_name' => $catName,
-        'format' => trim((string) ($data['format'] ?? '')),
-        'is_free_registration' => $feeInfo['is_free'],
-        'registration_fee_amount' => $feeInfo['amount'],
-        'fee' => $feeInfo['fee_type'],
-        'fee_label' => $feeInfo['fee_label'],
-        'team_size' => trim((string) ($data['team_size'] ?? '')),
-        'source_url' => trim((string) ($data['source_url'] ?? '')),
-        'prize' => trim((string) ($data['prize'] ?? '')),
-        'published_at' => $now,
-        'updated_at' => $now,
+    $format = trim((string) ($data['format'] ?? ''));
+    $format = $format !== '' ? $format : null;
+
+    $categoryCode = (string) ($cat['index'] ?? '');
+
+    $feeAmount = !empty($feeInfo['is_free'])
+        ? 0
+        : (float) $feeInfo['amount'];
+
+    $sql = "INSERT INTO competitions (
+        competition_name,
+        poster,
+        category,
+        competition_format,
+        registration_fee,
+        is_free_registration,
+        team_size,
+        source_url,
+        prize_recognition
+    ) VALUES (
+        :name,
+        :poster,
+        :category,
+        :format,
+        :fee,
+        :is_free,
+        :team_size,
+        :source_url,
+        :prize
+    )";
+
+    $stmt = admin_db()->prepare($sql);
+
+    $stmt->execute([
+        ':name' => $name,
+        ':poster' => $posterPath,
+        ':category' => $categoryCode,
+        ':format' => $format,
+        ':fee' => $feeAmount,
+        ':is_free' => !empty($feeInfo['is_free']) ? 1 : 0,
+        ':team_size' => trim((string) ($data['team_size'] ?? '')),
+        ':source_url' => trim((string) ($data['source_url'] ?? '')),
+        ':prize' => trim((string) ($data['prize'] ?? '')),
     ]);
 
-    $_SESSION['achievo_competitions'] = $items;
-    return $newId;
+    return (int) admin_db()->lastInsertId();
 }
 
 function admin_update_competition(int $id, array $data, string $posterPath): bool
 {
-    $items = admin_get_competitions();
-    $updated = false;
+    $cat = admin_find_category_by_slug(
+        (string) ($data['category_slug'] ?? '')
+    );
 
-    $cat = admin_find_category_by_slug((string) ($data['category_slug'] ?? ''));
-    $catName = $cat ? (string) $cat['name'] : '';
-    $catSlug = $cat ? (string) $cat['slug'] : '';
+    if (!$cat) {
+        throw new RuntimeException('Kategori kompetisi tidak valid.');
+    }
 
     $feeInfo = admin_parse_registration_fee(
         !empty($data['is_free_registration']),
         (string) ($data['registration_fee_amount'] ?? '')
     );
 
-    foreach ($items as &$item) {
-        if ((int) ($item['id'] ?? 0) === $id) {
-            $name = trim((string) $data['name']);
-            $item['name'] = $name;
-            $item['title'] = $name;
-            $item['poster'] = $posterPath !== '' ? $posterPath : (string) ($item['poster'] ?? '');
-            $item['category_slug'] = $catSlug;
-            $item['category_name'] = $catName;
-            $item['format'] = trim((string) ($data['format'] ?? ''));
-            $item['is_free_registration'] = $feeInfo['is_free'];
-            $item['registration_fee_amount'] = $feeInfo['amount'];
-            $item['fee'] = $feeInfo['fee_type'];
-            $item['fee_label'] = $feeInfo['fee_label'];
-            $item['team_size'] = trim((string) ($data['team_size'] ?? ''));
-            $item['source_url'] = trim((string) ($data['source_url'] ?? ''));
-            $item['prize'] = trim((string) ($data['prize'] ?? ''));
-            $item['updated_at'] = date('Y-m-d H:i:s');
-            $updated = true;
-            break;
-        }
-    }
-    unset($item);
+    $format = trim((string) ($data['format'] ?? ''));
+    $format = $format !== '' ? $format : null;
 
-    if ($updated) {
-        $_SESSION['achievo_competitions'] = $items;
-    }
+    $feeAmount = !empty($feeInfo['is_free'])
+        ? 0
+        : (float) $feeInfo['amount'];
 
-    return $updated;
-}
+    // Pastikan data memang tersedia.
+    $check = admin_db()->prepare(
+        "SELECT id, poster FROM competitions WHERE id = :id"
+    );
+    $check->execute([':id' => $id]);
 
-function admin_delete_competition(int $id): bool
-{
-    $items = admin_get_competitions();
-    $remaining = array_values(array_filter(
-        $items,
-        static fn(array $item): bool => (int) ($item['id'] ?? 0) !== $id
-    ));
+    $existing = $check->fetch(PDO::FETCH_ASSOC);
 
-    if (count($remaining) === count($items)) {
+    if (!$existing) {
         return false;
     }
 
-    $_SESSION['achievo_competitions'] = $remaining;
+    // Jika tidak ada poster baru, pertahankan poster lama.
+    $poster = $posterPath !== ''
+        ? $posterPath
+        : (string) $existing['poster'];
+
+    $sql = "UPDATE competitions SET
+        competition_name = :name,
+        poster = :poster,
+        category = :category,
+        competition_format = :format,
+        registration_fee = :fee,
+        is_free_registration = :is_free,
+        team_size = :team_size,
+        source_url = :source_url,
+        prize_recognition = :prize
+        WHERE id = :id";
+
+    $stmt = admin_db()->prepare($sql);
+
+    $stmt->execute([
+        ':name' => trim((string) ($data['name'] ?? '')),
+        ':poster' => $poster,
+        ':category' => (string) $cat['index'],
+        ':format' => $format,
+        ':fee' => $feeAmount,
+        ':is_free' => !empty($feeInfo['is_free']) ? 1 : 0,
+        ':team_size' => trim((string) ($data['team_size'] ?? '')),
+        ':source_url' => trim((string) ($data['source_url'] ?? '')),
+        ':prize' => trim((string) ($data['prize'] ?? '')),
+        ':id' => $id,
+    ]);
+
     return true;
+}
+function admin_delete_competition(int $id): bool
+{
+    $sql = "DELETE FROM competitions WHERE id = :id";
+
+    $stmt = admin_db()->prepare($sql);
+
+    $stmt->execute([
+        ':id' => $id,
+    ]);
+
+    return $stmt->rowCount() > 0;
 }

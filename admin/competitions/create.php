@@ -35,6 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors = admin_validate_competition_form($form);
 
     $uploadResult = admin_store_poster_upload($_FILES['poster'] ?? null, true, '');
+
+    echo '<pre>';
+  
+
     if ($uploadResult['error'] !== null) {
         $errors['poster'] = $uploadResult['error'];
     }

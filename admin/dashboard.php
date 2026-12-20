@@ -11,7 +11,7 @@ $competitions = admin_get_competitions();
 $searchQuery = trim((string) ($_GET['q'] ?? ''));
 $categoryFilter = trim((string) ($_GET['category'] ?? ''));
 
-// UBAH DI SINI: judul & subjudul halaman dashboard
+// judul & subjudul halaman dashboard
 admin_render_start('Competition Management', 'Manage all competitions displayed on ACHIEVO.', 'competitions');
 ?>
 <section class="admin-counter-row" aria-label="Catalog overview and filters">
@@ -98,7 +98,7 @@ admin_render_start('Competition Management', 'Manage all competitions displayed 
   <div class="admin-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="admin-modal__head">
       <span class="admin-modal__icon" aria-hidden="true"><i data-lucide="trash-2"></i></span>
-      <!-- UBAH DI SINI: teks konfirmasi hapus pada modal -->
+      <!-- teks konfirmasi hapus pada modal -->
       <h2 class="admin-modal__title" id="deleteModalTitle">Delete Competition</h2>
     </div>
 
@@ -110,7 +110,9 @@ admin_render_start('Competition Management', 'Manage all competitions displayed 
 
     <form action="<?= e(admin_url('competitions/delete.php')) ?>" method="POST" class="admin-modal__actions">
       <input type="hidden" name="id" id="deleteConfirmId" value="">
-      <button type="button" class="admin-btn admin-btn--outline" data-close-delete-modal><span>Cancel</span></button>
+      <button type="button" class="admin-btn admin-btn--outline" data-close-delete-modal>
+        <span>Cancel</span>
+      </button>
       <button type="submit" class="admin-btn admin-btn--primary"><i data-lucide="trash-2"></i><span>Confirm Delete</span></button>
     </form>
   </div>

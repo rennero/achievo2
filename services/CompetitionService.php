@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 class CompetitionService
 {
-    // UBAH DI SINI: daftar kategori lomba (index, slug, nama, dan ikon Lucide)
+    // daftar kategori lomba (index, slug, nama, dan ikon Lucide)
     public static function getCategories(): array
     {
         return [
@@ -74,7 +74,7 @@ class CompetitionService
                 'category_name' => $category['name'] ?? '',
                 'format' => $row['competition_format'] ?? '',
                 'fee' => $isFree ? 'Free' : 'Paid',
-                // UBAH DI SINI: label biaya gratis & format mata uang
+                // label biaya gratis & format mata uang
                 'fee_label' => $isFree ? 'Free Registration' : 'Rp' . number_format($amount, 0, ',', '.'),
                 'team_size' => $row['team_size'] ?? '',
                 'prize' => $row['prize_recognition'] ?? '',
@@ -143,7 +143,7 @@ class CompetitionService
         return $grouped;
     }
 
-    // UBAH DI SINI: batas jumlah lomba terkait di halaman detail ($limit)
+    // batas jumlah lomba terkait di halaman detail ($limit)
     public static function getRelated(string $categorySlug, string $excludeSlug, int $limit = 4): array
     {
         $related = array_values(array_filter(

@@ -14,7 +14,7 @@ $filters = [
 ];
 
 $results = CompetitionService::filter($filters);
-// UBAH DI SINI: teks judul halaman pencarian
+// teks judul halaman pencarian
 $headline = $filters['q'] !== '' ? 'Search Results for "' . $filters['q'] . '"' : 'Search Competitions';
 
 public_render_start($headline . ' — ACHIEVO');
@@ -22,7 +22,8 @@ public_render_start($headline . ' — ACHIEVO');
   <main>
     <section class="page-hero">
       <div class="container page-hero__inner">
-        <!-- UBAH DI SINI: label & deskripsi header pencarian -->
+        
+        <!-- label & deskripsi header pencarian -->
         <span class="pixel-label pixel-label--bright">
           <span class="pixel-dot"></span>
           SEARCH ENGINE // NATIONAL INDEX

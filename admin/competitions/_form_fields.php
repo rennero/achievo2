@@ -42,13 +42,14 @@ $posterPreviewSrc = $hasPoster ? public_asset($existingPoster) : '';
         </div>
 
         <label class="poster-dropzone" for="compPoster">
-          <!-- UBAH DI SINI: ekstensi file poster yang diterima browser -->
+
+          <!-- ekstensi file poster yang diterima browser -->
           <input type="file" id="compPoster" name="poster" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" data-poster-input="competitionPosterPreview" data-poster-placeholder="posterPreviewPlaceholder" <?= !$isEdit ? 'required' : '' ?>>
           <i data-lucide="upload-cloud" aria-hidden="true"></i>
           <span class="poster-dropzone__title">
             <?= $isEdit ? 'Upload a new poster to replace current image' : 'Click to upload or drag poster image here' ?>
           </span>
-          <!-- UBAH DI SINI: teks keterangan format & batas ukuran upload -->
+          <!-- teks keterangan format & batas ukuran upload -->
           <span class="poster-dropzone__meta" data-poster-filename>
             <?= $isEdit
                 ? 'Leave empty to keep existing poster (JPG, JPEG, PNG, WEBP · max 5MB)'

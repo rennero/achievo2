@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     admin_redirect('dashboard.php');
 }
 
-// UBAH DI SINI: judul & subjudul halaman konfirmasi hapus
+// judul & subjudul halaman konfirmasi hapus
 admin_render_start(
     'Delete Competition',
     'Confirm permanent removal from the ACHIEVO catalog.',

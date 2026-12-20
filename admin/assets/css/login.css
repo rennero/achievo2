@@ -25,7 +25,7 @@ body {
   padding: 1.5rem;
 }
 
-/* UBAH DI SINI: lebar maksimal kartu login */
+/* lebar maksimal kartu login */
 .login-wrapper {
   width: 100%;
   max-width: 440px;
@@ -109,7 +109,7 @@ body {
   letter-spacing: 0.14em;
 }
 
-/* UBAH DI SINI: warna notifikasi error login */
+/* warna notifikasi error login */
 .login-alert {
   display: flex;
   align-items: center;

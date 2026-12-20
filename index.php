@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/layout.php';
 $categories = CompetitionService::getCategories();
 $groupedCompetitions = CompetitionService::getGroupedByCategory();
 
-// UBAH DI SINI: judul tab & deskripsi SEO beranda
+// judul tab & deskripsi SEO beranda
 public_render_start(
     'ACHIEVO — Find Your Next Achievement.',
     'ACHIEVO — Find Your Next Achievement. Discover national technology, academic, and innovation competitions across Indonesia for high school and university students.',
@@ -18,7 +18,8 @@ public_render_start(
   <main>
     <section class="hero" aria-labelledby="heroHeading">
       <div class="container hero__inner">
-        <!-- UBAH DI SINI: judul utama & deskripsi hero -->
+        
+        <!-- judul utama & deskripsi hero -->
         <h1 class="hero__title" id="heroHeading">
           Find Your Next <span class="hero__title-accent">Achievement.</span>
         </h1>

@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// UBAH DI SINI: judul & subjudul halaman tambah lomba
+// judul & subjudul halaman tambah lomba
 admin_render_start(
     'Add Competition',
     'Enter competition details to publish directly to the ACHIEVO user catalog.',

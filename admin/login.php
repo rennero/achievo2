@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = (string) ($_POST['password'] ?? '');
 
     if ($username === '' || $password === '') {
-        // UBAH DI SINI: pesan notifikasi jika input login kosong
+        // pesan notifikasi jika input login kosong
         $error = 'Please enter both username and password.';
     } else {
         $admin = admin_authenticate($username, $password);
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             admin_redirect('dashboard.php');
         }
 
-        // UBAH DI SINI: pesan notifikasi jika username/password salah
+        // pesan notifikasi jika username/password salah
         $error = 'Invalid username or password. Please try again.';
     }
 }
@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- UBAH DI SINI: warna tema browser, judul tab, & URL font -->
+  <!-- warna tema browser, judul tab, & URL font -->
   <meta name="theme-color" content="#080808">
   <title>ADMIN PORTAL — ACHIEVO</title>
   <link rel="icon" type="image/svg+xml" href="<?= e(public_asset('images/logo/achievo-mark.svg')) ?>">
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <span class="login-card__corner login-card__corner--br" aria-hidden="true"></span>
 
       <header class="login-header">
-        <!-- UBAH DI SINI: nama brand di halaman login -->
+        <!-- nama brand di halaman login -->
         <a href="<?= e(public_url('index.php')) ?>" class="login-brand" aria-label="ACHIEVO Public Website">
           <span class="login-brand__mark">
             <img src="<?= e(public_asset('images/logo/achievo-mark.svg')) ?>" alt="" width="22" height="22">

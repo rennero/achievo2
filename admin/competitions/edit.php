@@ -34,7 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// UBAH DI SINI: judul halaman edit lomba
+// judul halaman edit lomba
 admin_render_start(
     'Edit Competition',
     '',

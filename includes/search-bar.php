@@ -4,7 +4,8 @@ declare(strict_types=1);
 <div class="search-shell" id="heroSearchShell">
   <form action="<?= e(url('search.php')) ?>" method="GET" class="search-bar" id="heroSearchForm" role="search" autocomplete="off">
     <span class="search-bar__icon" aria-hidden="true"><i data-lucide="search"></i></span>
-    <!-- UBAH DI SINI: teks placeholder input pencarian & tombol -->
+
+    <!-- teks placeholder input pencarian & tombol -->
     <input type="search" id="searchKeyword" name="q" class="search-bar__input" placeholder="Search competitions..." aria-label="Search competitions" spellcheck="false">
     <button type="submit" class="search-submit" aria-label="Search"><span>Search</span></button>
   </form>

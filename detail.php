@@ -10,7 +10,8 @@ $slug = trim((string) ($_GET['slug'] ?? ''));
 $competition = $id > 0
     ? CompetitionService::findById($id)
     : ($slug !== '' ? CompetitionService::findBySlug($slug) : null);
-// UBAH DI SINI: jumlah lomba terkait yang ditampilkan di bawah halaman detail
+
+// jumlah lomba terkait yang ditampilkan di bawah halaman detail
 $relatedCompetitions = $competition
     ? CompetitionService::getRelated((string) $competition['category_slug'], (string) $competition['slug'], 4)
     : [];
@@ -25,7 +26,7 @@ public_render_start($pageTitle);
   <main class="detail-main">
     <div class="container">
       <?php if (!$competition): ?>
-        <!-- UBAH DI SINI: teks halaman 404 saat lomba tidak ditemukan -->
+        <!-- teks halaman 404 saat lomba tidak ditemukan -->
         <div class="empty-state">
           <div class="empty-state__icon"><i data-lucide="search-x" width="24" height="24"></i></div>
           <span class="pixel-label">404 // NOT FOUND</span>

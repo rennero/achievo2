@@ -10,8 +10,8 @@ $groupedCompetitions = CompetitionService::getGroupedByCategory();
 
 // judul tab & deskripsi SEO beranda
 public_render_start(
-    'ACHIEVO — Find Your Next Achievement.',
-    'ACHIEVO — Find Your Next Achievement. Discover national technology, academic, and innovation competitions across Indonesia for high school and university students.',
+    'ACHIEVO',
+    'ACHIEVO',
     false
 );
 ?>
